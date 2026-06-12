@@ -38,6 +38,9 @@ class MCTSRunner:
         self.device = device
 
     def search(self, board: Board, add_noise: bool = False) -> np.ndarray:
+        return self.analyze(board, add_noise=add_noise)["visit_probs"]
+
+    def analyze(self, board: Board, add_noise: bool = False) -> dict[str, np.ndarray | float]:
         root = SearchNode(prior=1.0)
         policy, value = self._evaluate(board)
         self._expand(root, board, policy)
@@ -66,8 +69,8 @@ class MCTSRunner:
             if result.terminated:
                 value = self._terminal_value(result.winner, search_board.current_player)
             else:
-                policy, value = self._evaluate(search_board)
-                self._expand(node, search_board, policy)
+                policy_leaf, value = self._evaluate(search_board)
+                self._expand(node, search_board, policy_leaf)
 
             self._backpropagate(path, value)
 
@@ -78,8 +81,14 @@ class MCTSRunner:
         if total <= 0:
             legal = board.legal_actions()
             visit_counts[legal] = 1.0 / len(legal)
-            return visit_counts
-        return visit_counts / total
+        else:
+            visit_counts /= total
+        return {
+            "visit_probs": visit_counts,
+            "policy_probs": policy,
+            "root_value": float(root.q_value),
+            "policy_value": float(value),
+        }
 
     def select_action(self, visit_probs: np.ndarray, move_count: int) -> int:
         if move_count < self.config.temperature_moves:

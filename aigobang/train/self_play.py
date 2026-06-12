@@ -12,10 +12,10 @@ from .replay_buffer import TrainingExample
 
 
 @dataclass(slots=True)
-class SelfPlayConfig:
-    board_size: int
-    win_length: int
-    enable_forbidden_moves: bool
+class SelfPlayResult:
+    examples: list[TrainingExample]
+    winner: int
+    moves: int
 
 
 def generate_self_play_game(
@@ -23,7 +23,7 @@ def generate_self_play_game(
     rule_config: RuleConfig,
     mcts_config: MCTSConfig,
     device: str = "cpu",
-) -> list[TrainingExample]:
+) -> SelfPlayResult:
     board = Board(rule_config)
     runner = MCTSRunner(network=network, config=mcts_config, device=device)
     trajectory: list[tuple[np.ndarray, np.ndarray, int]] = []
@@ -40,12 +40,9 @@ def generate_self_play_game(
 
     examples: list[TrainingExample] = []
     for state, policy, player in trajectory:
-        if winner == 0:
-            value = 0.0
-        else:
-            value = 1.0 if winner == player else -1.0
+        value = 0.0 if winner == 0 else (1.0 if winner == player else -1.0)
         examples.extend(_augment_example(state, policy, value, board.size))
-    return examples
+    return SelfPlayResult(examples=examples, winner=winner, moves=board.move_count)
 
 
 def _augment_example(state: np.ndarray, policy: np.ndarray, value: float, size: int) -> list[TrainingExample]:

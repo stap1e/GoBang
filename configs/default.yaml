@@ -1,6 +1,7 @@
 board_size: 9
 win_length: 5
 enable_forbidden_moves: false
+forbidden_player: 1
 model:
   channels: 64
   num_res_blocks: 4
@@ -20,3 +21,12 @@ training:
   train_steps_per_iteration: 20
   eval_games: 8
   promotion_win_rate: 0.55
+  output_dir: outputs/default_run
+  checkpoint_dir: outputs/default_run/checkpoints
+  checkpoint_interval: 1
+  max_iteration_checkpoints: 8
+  keep_every_nth_checkpoint: 10
+  checkpoint_battle_interval: 5
+  checkpoint_battle_recent: 4
+  checkpoint_battle_games: 4
+  resume_from: null
