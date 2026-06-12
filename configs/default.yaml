@@ -1,0 +1,22 @@
+board_size: 9
+win_length: 5
+enable_forbidden_moves: false
+model:
+  channels: 64
+  num_res_blocks: 4
+mcts:
+  num_simulations: 96
+  c_puct: 1.5
+  dirichlet_alpha: 0.3
+  dirichlet_epsilon: 0.25
+  temperature_moves: 12
+training:
+  device: cpu
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  replay_buffer_size: 50000
+  self_play_games_per_iteration: 8
+  train_steps_per_iteration: 20
+  eval_games: 8
+  promotion_win_rate: 0.55
