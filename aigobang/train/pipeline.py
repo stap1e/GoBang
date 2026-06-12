@@ -5,6 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import yaml
+from tqdm.auto import tqdm
 
 from aigobang.agent import MCTSConfig, PolicyValueNet
 from aigobang.env import RuleConfig
@@ -73,14 +74,18 @@ class TrainingPipeline:
             self._restore(checkpoint_path)
         self.reporter.write(self.history, self.config, self.runtime_state())
 
-    def run_iteration(self, iteration: int) -> dict[str, float | int]:
+    def run_iteration(self, iteration: int, *, progress: bool = False) -> dict[str, float | int]:
         self_play_examples = 0
         self_play_moves = 0
         black_wins = 0
         white_wins = 0
         draws = 0
 
-        for _ in range(self.config["training"]["self_play_games_per_iteration"]):
+        self_play_games = self.config["training"]["self_play_games_per_iteration"]
+        self_play_iterator = range(self_play_games)
+        if progress:
+            self_play_iterator = tqdm(self_play_iterator, desc=f"iter {iteration} self-play", unit="game", leave=False)
+        for _ in self_play_iterator:
             result = generate_self_play_game(self.best_model, self.rule_config, self.mcts_config, device=self.device)
             self.buffer.extend(result.examples)
             self_play_examples += len(result.examples)
@@ -96,6 +101,7 @@ class TrainingPipeline:
             self.buffer,
             batch_size=self.config["training"]["batch_size"],
             steps=self.config["training"]["train_steps_per_iteration"],
+            progress=progress,
         )
         evaluation = evaluate_models_detailed(
             challenger=self.network,
@@ -104,6 +110,7 @@ class TrainingPipeline:
             mcts_config=self.mcts_config,
             games=self.config["training"]["eval_games"],
             device=self.device,
+            progress=progress,
         )
         promoted = 0
         if evaluation.win_rate >= self.config["training"]["promotion_win_rate"]:
@@ -115,7 +122,7 @@ class TrainingPipeline:
                 "iteration": iteration,
                 "buffer_size": len(self.buffer),
                 "self_play_examples": self_play_examples,
-                "self_play_average_moves": self_play_moves / self.config["training"]["self_play_games_per_iteration"],
+                "self_play_average_moves": self_play_moves / self_play_games if self_play_games else 0.0,
                 "self_play_black_wins": black_wins,
                 "self_play_white_wins": white_wins,
                 "self_play_draws": draws,
@@ -263,16 +270,24 @@ def main() -> None:
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--iterations", type=int, default=1)
     parser.add_argument("--resume-from", type=str, default=None)
+    parser.add_argument("--no-progress", action="store_true", help="Disable tqdm progress bars.")
     args = parser.parse_args()
 
     config = load_config(args.config)
     pipeline = TrainingPipeline(config, resume_from=args.resume_from)
     start = pipeline.last_completed_iteration + 1
     stop = args.iterations + 1
-    for iteration in range(start, stop):
-        metrics = pipeline.run_iteration(iteration)
+    iteration_iterator = range(start, stop)
+    show_progress = not args.no_progress
+    if show_progress:
+        iteration_iterator = tqdm(iteration_iterator, desc="training iterations", unit="iter")
+    for iteration in iteration_iterator:
+        metrics = pipeline.run_iteration(iteration, progress=show_progress)
         display = {key: round(value, 4) if isinstance(value, float) else value for key, value in metrics.items()}
-        print(display)
+        if show_progress:
+            iteration_iterator.write(str(display))
+        else:
+            print(display)
     print(
         {
             "dashboard": str(pipeline.reporter.dashboard_path),

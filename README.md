@@ -13,9 +13,25 @@
 
 ## 环境准备
 
+### 方式一：使用 venv
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+pip install -e .[dev]
+```
+
+### 方式二：使用 conda
+
+```bash
+conda create -n aigobang python=3.12 -y
+conda activate aigobang
+pip install -e .[dev]
+```
+
+如果你希望使用 GPU 训练，请根据本机 CUDA 版本安装匹配的 PyTorch 版本。最稳妥的方式是先在 PyTorch 官网选择对应 CUDA 版本并执行官方安装命令，然后再运行：
+
+```bash
 pip install -e .[dev]
 ```
 

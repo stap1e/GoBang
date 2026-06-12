@@ -5,6 +5,7 @@ import math
 import numpy as np
 import torch
 from torch import nn
+from tqdm.auto import tqdm
 
 from .replay_buffer import ReplayBuffer
 
@@ -16,7 +17,7 @@ class Trainer:
         self.optimizer = torch.optim.Adam(self.network.parameters(), lr=learning_rate, weight_decay=weight_decay)
         self.value_loss = nn.MSELoss()
 
-    def train_steps(self, buffer: ReplayBuffer, batch_size: int, steps: int) -> dict[str, float]:
+    def train_steps(self, buffer: ReplayBuffer, batch_size: int, steps: int, progress: bool = False) -> dict[str, float]:
         if len(buffer) == 0:
             return {
                 "policy_loss": 0.0,
@@ -38,7 +39,10 @@ class Trainer:
         actual_steps = 0
 
         self.network.train()
-        for _ in range(steps):
+        iterator = range(steps)
+        if progress:
+            iterator = tqdm(iterator, desc="train steps", unit="step", leave=False)
+        for _ in iterator:
             batch = buffer.sample(batch_size)
             if not batch:
                 continue

@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass, field
 
 from aigobang.agent import MCTSConfig, MCTSPlayer, MCTSRunner
 from aigobang.env import Board, RuleConfig
+from tqdm.auto import tqdm
 
 
 @dataclass(slots=True)
@@ -39,8 +40,10 @@ def evaluate_models(
     mcts_config: MCTSConfig,
     games: int,
     device: str = "cpu",
+    *,
+    progress: bool = False,
 ) -> float:
-    return evaluate_models_detailed(challenger, incumbent, rule_config, mcts_config, games, device=device).win_rate
+    return evaluate_models_detailed(challenger, incumbent, rule_config, mcts_config, games, device=device, progress=progress).win_rate
 
 
 def evaluate_models_detailed(
@@ -54,6 +57,7 @@ def evaluate_models_detailed(
     record_games: bool = False,
     challenger_name: str = "challenger",
     incumbent_name: str = "incumbent",
+    progress: bool = False,
 ) -> EvaluationSummary:
     challenger_wins = 0
     incumbent_wins = 0
@@ -61,7 +65,10 @@ def evaluate_models_detailed(
     total_moves = 0
     game_records: list[dict] = []
 
-    for game_idx in range(games):
+    iterator = range(games)
+    if progress:
+        iterator = tqdm(iterator, desc="eval games", unit="game", leave=False)
+    for game_idx in iterator:
         board = Board(rule_config)
         first_is_challenger = game_idx % 2 == 0
         challenger_player = MCTSPlayer(MCTSRunner(challenger, mcts_config, device=device), add_noise=False)
