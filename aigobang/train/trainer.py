@@ -37,15 +37,18 @@ class Trainer:
         }
         actual_steps = 0
 
+        self.network.train()
         for _ in range(steps):
             batch = buffer.sample(batch_size)
             if not batch:
                 continue
-            states = torch.tensor(np.stack([item.state for item in batch]), dtype=torch.float32, device=self.device)
-            target_policy = torch.tensor(np.stack([item.policy for item in batch]), dtype=torch.float32, device=self.device)
-            target_value = torch.tensor([item.value for item in batch], dtype=torch.float32, device=self.device)
+            states_np = np.asarray([item.state for item in batch], dtype=np.float32)
+            target_policy_np = np.asarray([item.policy for item in batch], dtype=np.float32)
+            target_value_np = np.asarray([item.value for item in batch], dtype=np.float32)
+            states = torch.from_numpy(states_np).to(self.device)
+            target_policy = torch.from_numpy(target_policy_np).to(self.device)
+            target_value = torch.from_numpy(target_value_np).to(self.device)
 
-            self.network.train()
             logits, values = self.network(states)
             log_probs = torch.log_softmax(logits, dim=-1)
             probs = torch.softmax(logits, dim=-1)

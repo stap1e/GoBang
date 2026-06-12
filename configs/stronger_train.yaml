@@ -1,0 +1,33 @@
+board_size: 9
+win_length: 5
+enable_forbidden_moves: false
+forbidden_player: 1
+model:
+  channels: 64
+  num_res_blocks: 4
+mcts:
+  num_simulations: 128
+  c_puct: 1.5
+  dirichlet_alpha: 0.3
+  dirichlet_epsilon: 0.25
+  temperature_moves: 12
+training:
+  device: cpu
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 64
+  replay_buffer_size: 50000
+  self_play_games_per_iteration: 12
+  train_steps_per_iteration: 30
+  eval_games: 12
+  promotion_win_rate: 0.55
+  output_dir: outputs/stronger_train
+  checkpoint_dir: outputs/stronger_train/checkpoints
+  checkpoint_interval: 1
+  max_iteration_checkpoints: 8
+  keep_every_nth_checkpoint: 10
+  checkpoint_battle_interval: 5
+  checkpoint_battle_recent: 6
+  checkpoint_battle_games: 4
+  summary_snapshot_interval: 50
+  resume_from: null

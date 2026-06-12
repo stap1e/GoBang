@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-AiGobang is a Python 3.10+ Gomoku reinforcement-learning scaffold using an AlphaZero-style self-play loop. The codebase is organized around three layers:
+AiGobang is a Python 3.10+ Gomoku reinforcement-learning project using an AlphaZero-style self-play loop. The main layers are:
 
 - `aigobang.env`: board state, rule configuration, forbidden-move analysis, win/draw detection, and neural-network input encoding.
 - `aigobang.agent`: PyTorch policy-value network, MCTS search, and player adapters.
-- `aigobang.train`: self-play data generation, replay buffer, checkpointing, training/evaluation loop, reporting, and pipeline entry point.
-- `aigobang.tools`: local terminal play and Web UI for playing against random/MCTS/checkpoint-backed opponents.
+- `aigobang.train`: self-play generation, replay buffer, checkpointing, training/evaluation loop, reporting, and pipeline entry point.
+- `aigobang.tools`: terminal play and Web UI for playing against random, MCTS, or checkpoint-backed opponents.
 
 ## Setup and Commands
 
@@ -21,10 +21,16 @@ source .venv/bin/activate
 pip install -e .[dev]
 ```
 
-Run tests:
+Run all tests:
 
 ```bash
 pytest
+```
+
+If the package has not been installed into the active environment, run tests with the repository on `PYTHONPATH`:
+
+```bash
+PYTHONPATH=/home/hongyu/AiGobang pytest
 ```
 
 Run a single test file or test:
@@ -34,7 +40,7 @@ pytest tests/test_board.py
 pytest tests/test_checkpoint.py::test_load_model_from_checkpoint_returns_inference_model_and_rules
 ```
 
-Run the training pipeline with the default config:
+Run training with the default config:
 
 ```bash
 python -m aigobang.train.pipeline --config configs/default.yaml --iterations 1
@@ -78,13 +84,13 @@ There is no configured lint/format tool in `pyproject.toml`.
 
 `encode_board()` returns a `(4, size, size)` float32 tensor from the current player's perspective: current stones, opponent stones, last move, and a player plane (`1.0` for black-to-move, `0.0` for white-to-move). Tests rely on this perspective-based encoding.
 
-Forbidden-move rules are controlled by `RuleConfig.enable_forbidden_moves` and `forbidden_player`; current rule checks cover black overline, double-three, and double-four.
+Forbidden-move rules are controlled by `RuleConfig.enable_forbidden_moves` and `forbidden_player`; current checks cover black overline, double-three, and double-four.
 
 ### Network, MCTS, and checkpoint loading
 
-`PolicyValueNet` takes the 4-plane encoded board and returns policy logits of shape `board_size * board_size` plus a scalar tanh value. MCTS masks illegal actions after softmax, so network code does not need to know the legal-action mask.
+`PolicyValueNet` takes the 4-plane encoded board and returns policy logits over the flat action space plus a scalar tanh value. MCTS masks illegal actions after softmax, so network code does not need to know the legal-action mask.
 
-`MCTSRunner.search()` clones the board for simulations, expands legal actions with network priors, backpropagates values with alternating signs, and returns normalized visit probabilities over the flat action space. Use `MCTSRunner.analyze()` when callers need heatmaps/root value for UI display.
+`MCTSRunner.search()` clones the board for simulations, expands legal actions with network priors, backpropagates values with alternating signs, and returns normalized visit probabilities. Use `MCTSRunner.analyze()` when callers need heatmaps/root value for UI display.
 
 `aigobang/train/checkpoint.py` has two loading paths: `load_checkpoint()` restores full training state for resume, while `load_model_from_checkpoint()` reconstructs an inference model plus `RuleConfig` for CLI/Web play. Prefer the latter when loading trained weights for local battles.
 

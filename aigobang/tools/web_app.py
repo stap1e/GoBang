@@ -39,8 +39,57 @@ HTML = """<!doctype html>
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid #1e293b; padding: 8px 6px; text-align: left; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .inline-controls { display: grid; grid-template-columns: 1fr 96px; gap: 8px; align-items: end; }
     .small { font-size: 12px; color: #94a3b8; margin-top: 8px; }
     .selected-row { background: rgba(56, 189, 248, 0.14); }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; background: #1e293b; border: 2px solid #475569; font-size: 12px; color: #cbd5e1; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04); }
+    .badge-accent { background: rgba(59, 130, 246, 0.18); border-color: #60a5fa; color: #bfdbfe; }
+    .badge-ok { background: rgba(34, 197, 94, 0.16); border-color: #4ade80; color: #bbf7d0; }
+    .badge-alert { background: rgba(239, 68, 68, 0.18); border-color: #f87171; color: #fecaca; }
+    .text-button { width: auto; padding: 0; margin-top: 0; border: none; background: transparent; color: #7dd3fc; cursor: pointer; font-size: 12px; text-decoration: underline; }
+    .text-button:hover { color: #bae6fd; }
+    .rule-examples { margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0b1220; }
+    .rule-examples.hidden { display: none; }
+    .rule-examples-title { font-size: 12px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; }
+    .rule-example-grid { display: grid; gap: 10px; margin-top: 10px; }
+    .rule-example-card { padding: 10px; border-radius: 10px; background: #020617; border: 1px solid #1e293b; }
+    .rule-example-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .rule-example-name { font-size: 12px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+    .rule-example-desc { font-size: 12px; color: #94a3b8; }
+    .rule-example-state { font-size: 11px; color: #7dd3fc; }
+    .rule-example-toggle { width: auto; padding: 4px 8px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; font-size: 11px; }
+    .rule-example-toggle:hover { border-color: #60a5fa; color: #eff6ff; }
+    .rule-example-hover { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(15, 23, 42, 0.9); border: 1px solid #1e293b; font-size: 12px; color: #94a3b8; min-height: 18px; transition: color 0.1s ease, border-color 0.1s ease, background 0.1s ease; display: flex; align-items: center; gap: 8px; }
+    .rule-example-hover.hover-horizontal { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); background: rgba(120, 53, 15, 0.22); }
+    .rule-example-hover.hover-vertical { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); background: rgba(8, 47, 73, 0.22); }
+    .rule-example-hover.hover-center { color: #f9a8d4; border-color: rgba(244, 114, 182, 0.45); background: rgba(80, 7, 36, 0.22); }
+    .rule-example-hover-badge { display: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+    .rule-example-hover.has-badge .rule-example-hover-badge { display: inline-block; }
+    .rule-example-hover-text { flex: 1; min-width: 0; }
+    .is-hidden { display: none; }
+    .mini-board { display: grid; gap: 3px; width: fit-content; margin-top: 8px; }
+    .mini-cell { width: 18px; height: 18px; border-radius: 5px; border: 1px solid #334155; background: #e2e8f0; color: transparent; }
+    .mini-cell.black { background: #0f172a; }
+    .mini-cell.target { background: #7f1d1d; border-color: #f87171; box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.7); }
+    .mini-cell.target.black { background: #991b1b; }
+    .mini-cell.empty { background: #e2e8f0; }
+    .mini-cell.inspectable { cursor: pointer; }
+    .mini-cell.highlighted-horizontal { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.9), 0 0 10px rgba(245, 158, 11, 0.26); }
+    .mini-cell.highlighted-vertical { border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.9), 0 0 10px rgba(56, 189, 248, 0.26); }
+    .mini-cell.highlighted-center { border-color: #f472b6; box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.9), 0 0 10px rgba(244, 114, 182, 0.26); }
+    .mini-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: #94a3b8; }
+    .mini-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid #475569; background: #e2e8f0; }
+    .mini-legend .legend-black::before { background: #0f172a; }
+    .mini-legend .legend-target::before { background: #991b1b; border-color: #f87171; }
+    .mini-legend .legend-hover-horizontal::before { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; }
+    .mini-legend .legend-hover-vertical::before { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; }
+    .mini-legend .legend-hover-center::before { background: rgba(244, 114, 182, 0.2); border-color: #f472b6; }
+    .progress-container { position: relative; margin-top: 8px; }
+    .progress-track { width: 100%; height: 10px; border-radius: 999px; background: #0b1220; border: 1px solid #334155; overflow: hidden; cursor: pointer; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.12s ease; }
+    .progress-tooltip { position: absolute; top: -34px; left: 0; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; background: rgba(2, 6, 23, 0.96); border: 1px solid #475569; color: #e2e8f0; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.08s ease; }
+    .progress-tooltip.visible { opacity: 1; }
   </style>
 </head>
 <body>
@@ -82,6 +131,12 @@ HTML = """<!doctype html>
       <div id=\"hint\" class=\"small\">Forbidden reason will appear here.</div>
       <div id=\"recommendation\" class=\"small\">AI recommendation will appear here.</div>
       <div id=\"modelInfo\" class=\"small\">Current checkpoint and heatmap mode will appear here.</div>
+      <div class=\"badge-row\">
+        <span id=\"ruleSizeBadge\" class=\"badge\">size=9</span>
+        <span id=\"ruleForbiddenBadge\" class=\"badge\">forbidden=off</span>
+      </div>
+      <div class=\"small\"><button id=\"ruleForbiddenExamplesToggle\" class=\"text-button\" type=\"button\">查看示例</button></div>
+      <div id=\"ruleForbiddenExamples\" class=\"rule-examples hidden\"></div>
       <div class=\"legend\">Blue shading = MCTS heatmap, gold outline = best move</div>
     </div>
     <div class=\"panel\">
@@ -108,6 +163,32 @@ HTML = """<!doctype html>
       <h3>Elo History</h3>
       <canvas id=\"eloChart\" width=\"380\" height=\"220\"></canvas>
       <h3>Battle Matches</h3>
+      <label>Battle Search
+        <input id=\"battleSearch\" type=\"text\" placeholder=\"Search checkpoint name\">
+      </label>
+      <label>Battle Filter
+        <select id=\"battleFilterCheckpoint\">
+          <option value=\"\">All Checkpoints</option>
+        </select>
+      </label>
+      <label>Quick Filter
+        <select id=\"battleHighlightedOnly\">
+          <option value=\"false\">Show All</option>
+          <option value=\"true\">Only Highlighted</option>
+        </select>
+      </label>
+      <label>Auto Scroll
+        <select id=\"autoScrollToggle\">
+          <option value=\"true\">Enabled</option>
+          <option value=\"false\">Disabled</option>
+        </select>
+      </label>
+      <label>Battle Sort
+        <select id=\"battleSort\">
+          <option value=\"elo_delta_desc\">Elo Delta</option>
+          <option value=\"win_rate_desc\">Win Rate</option>
+        </select>
+      </label>
       <table>
         <thead>
           <tr><th>Match</th><th>WinRate</th><th>Elo</th></tr>
@@ -119,13 +200,49 @@ HTML = """<!doctype html>
       <label>Replay Game
         <select id=\"replayGameSelect\"></select>
       </label>
+      <label>Replay Speed
+        <select id=\"replaySpeed\">
+          <option value=\"800\">0.5x</option>
+          <option value=\"500\" selected>1x</option>
+          <option value=\"250\">2x</option>
+          <option value=\"120\">4x</option>
+        </select>
+      </label>
+      <div class=\"inline-controls\">
+        <label>Replay Move
+          <input id=\"replayMoveSlider\" type=\"range\" min=\"0\" max=\"0\" value=\"0\">
+        </label>
+        <label>Move No.
+          <input id=\"replayMoveNumber\" type=\"number\" min=\"0\" value=\"0\">
+        </label>
+      </div>
+      <div id=\"replayMoveMeta\" class=\"small\">move 0 / 0 (0.0%)</div>
+      <div id=\"replayMoveHoverMeta\" class=\"small\">hover preview will appear here.</div>
+      <div class=\"progress-container\">
+        <div id=\"replayMoveTooltip\" class=\"progress-tooltip\"></div>
+        <div class=\"progress-track\"><div id=\"replayMoveProgress\" class=\"progress-fill\"></div></div>
+      </div>
       <div class=\"actions\" style=\"margin-top: 8px;\">
         <button id=\"replayPrev\">Prev Move</button>
         <button id=\"replayNext\">Next Move</button>
       </div>
       <div class=\"actions\" style=\"margin-top: 8px;\">
+        <button id=\"replayStart\">To Start</button>
+        <button id=\"replayEnd\">To End</button>
+      </div>
+      <div class=\"actions\" style=\"margin-top: 8px;\">
         <button id=\"replayAutoPlay\">Auto Play</button>
         <button id=\"replayPause\">Pause</button>
+      </div>
+      <label>Highlighted Side
+        <select id=\"highlightedSide\">
+          <option value=\"black\">Checkpoint As Black</option>
+          <option value=\"white\">Checkpoint As White</option>
+        </select>
+      </label>
+      <div class=\"actions\" style=\"margin-top: 8px;\">
+        <button id=\"playHighlighted\">Play Highlighted</button>
+        <button id=\"clearHighlight\">Clear Highlight</button>
       </div>
       <div id=\"replayBoard\" class=\"board\" style=\"margin-top: 8px;\"></div>
       <h3>Recent History</h3>
@@ -141,6 +258,219 @@ HTML = """<!doctype html>
     let current = null;
     let dashboardPayload = null;
     let replayState = {match: null, game: null, moveIndex: 0};
+    let replayTimer = null;
+    let selectedCheckpointLabel = null;
+    let lastAutoScrolledLabel = null;
+    let eloLineGeometries = [];
+    let currentBattleMatches = [];
+    const AUTO_SCROLL_STORAGE_KEY = 'aigobang.autoScrollEnabled';
+    const HEATMAP_VIEW_STORAGE_KEY = 'aigobang.heatmapView';
+    const REPLAY_SPEED_STORAGE_KEY = 'aigobang.replaySpeed';
+    const BATTLE_SORT_STORAGE_KEY = 'aigobang.battleSort';
+    const BATTLE_SEARCH_STORAGE_KEY = 'aigobang.battleSearch';
+    const BATTLE_HIGHLIGHTED_ONLY_STORAGE_KEY = 'aigobang.battleHighlightedOnly';
+    const FORBIDDEN_EXAMPLES_HTML = `
+      <div class="rule-examples-title">Renju forbidden examples for black</div>
+      <div class="small">Each card starts from the position before black moves. Click the toggle to compare the board before and after the target move is played.</div>
+      <div class="mini-legend">
+        <span class="legend-black">existing black stone</span>
+        <span class="legend-target">target move</span>
+        <span>empty point</span>
+        <span class="legend-hover-horizontal">hover: horizontal source</span>
+        <span class="legend-hover-vertical">hover: vertical source</span>
+        <span class="legend-hover-center">hover: trigger point</span>
+      </div>
+      <div class="rule-example-grid">
+        <div class="rule-example-card">
+          <div class="rule-example-header">
+            <div>
+              <div class="rule-example-name">Overline</div>
+              <div class="rule-example-state">落子前</div>
+            </div>
+            <button class="rule-example-toggle" type="button">查看落子后</button>
+          </div>
+          <div class="rule-example-desc">The target extends an existing line to six or more in a row.</div>
+          <div class="rule-example-board before mini-board" style="grid-template-columns: repeat(7, 18px);">
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="这颗黑子属于将被连成六子的主线。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="这颗黑子继续延长同一条横向连线。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="这颗黑子与目标点相邻，会参与形成长连。"></span>
+            <span class="mini-cell target inspectable" data-focus="overline-line" data-explain="目标点一旦落下，就会把左右两边黑子接成六连，构成 overline。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="目标点右侧这颗黑子会被并入同一条六连。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="最右侧这颗黑子让这条线达到六子以上，因此判为禁手。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+          </div>
+          <div class="rule-example-board after mini-board is-hidden" style="grid-template-columns: repeat(7, 18px);">
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="这里已经成为长连的一部分。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="这颗黑子和相邻棋子连续相接。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="它与目标点共同撑起六连。"></span>
+            <span class="mini-cell target black inspectable" data-focus="overline-line" data-explain="目标点落下后把整条横线连成六子，这就是 overline 的来源。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="目标点右侧依旧处在同一条长连上。"></span>
+            <span class="mini-cell black inspectable" data-focus="overline-line" data-explain="这一端使连续黑子数超过五，黑方因此禁手。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+          </div>
+          <div class="rule-example-hover"><span class="rule-example-hover-badge"></span><span class="rule-example-hover-text">悬浮到相关格，查看哪一条线最终变成了六连。</span></div>
+        </div>
+        <div class="rule-example-card">
+          <div class="rule-example-header">
+            <div>
+              <div class="rule-example-name">Double-three</div>
+              <div class="rule-example-state">落子前</div>
+            </div>
+            <button class="rule-example-toggle" type="button">查看落子后</button>
+          </div>
+          <div class="rule-example-desc">The target simultaneously creates two open-threes, one horizontal and one vertical.</div>
+          <div class="rule-example-board before mini-board" style="grid-template-columns: repeat(5, 18px);">
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-vertical" data-explain="这颗黑子是纵向活三的上半段来源。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-horizontal" data-explain="这颗黑子是横向活三的左半段来源。"></span>
+            <span class="mini-cell target inspectable" data-focus="double-three-center" data-explain="目标点会同时补全横向和纵向两个活三，这是 double-three 的关键。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-horizontal" data-explain="这颗黑子是横向活三的右半段来源。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-vertical" data-explain="这颗黑子是纵向活三的下半段来源。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+          </div>
+          <div class="rule-example-board after mini-board is-hidden" style="grid-template-columns: repeat(5, 18px);">
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-vertical" data-explain="落子后，这颗子与中心点构成纵向活三的一端。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-horizontal" data-explain="落子后，这颗子与中心点构成横向活三的左侧。"></span>
+            <span class="mini-cell target black inspectable" data-focus="double-three-center" data-explain="中心点一落下，横纵两个方向都变成活三，因此被判 double-three。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-horizontal" data-explain="落子后，这颗子与中心点构成横向活三的右侧。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-three-vertical" data-explain="这颗子和上方黑子一起，让纵向也成为活三。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+          </div>
+          <div class="rule-example-hover"><span class="rule-example-hover-badge"></span><span class="rule-example-hover-text">悬浮横向或纵向来源格，分别查看两条活三是如何同时出现的。</span></div>
+        </div>
+        <div class="rule-example-card">
+          <div class="rule-example-header">
+            <div>
+              <div class="rule-example-name">Double-four</div>
+              <div class="rule-example-state">落子前</div>
+            </div>
+            <button class="rule-example-toggle" type="button">查看落子后</button>
+          </div>
+          <div class="rule-example-desc">The target creates two different fours at once, so black threatens two immediate wins.</div>
+          <div class="rule-example-board before mini-board" style="grid-template-columns: repeat(5, 18px);">
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="这颗黑子是纵向冲四来源的上端。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="这颗黑子和中心点相连，会参与形成纵向冲四。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="这颗黑子是横向冲四来源的左翼。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="这颗黑子紧邻中心点，会参与形成横向冲四。"></span>
+            <span class="mini-cell target inspectable" data-focus="double-four-center" data-explain="目标点同时补强横向和纵向两个四，这就是 double-four 的核心。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="这颗黑子是横向冲四来源的右翼。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="最右这颗黑子让横向威胁达到四连。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="这颗黑子是纵向冲四来源的下端。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="更远的一颗黑子让纵向威胁也能在落子后成四。"></span>
+            <span class="mini-cell empty"></span>
+          </div>
+          <div class="rule-example-board after mini-board is-hidden" style="grid-template-columns: repeat(5, 18px);">
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="纵向这一端已经被纳入成形的冲四线路。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="中心点上方这颗子与其连成纵向冲四。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="这颗子处在横向冲四的左侧延展上。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="它和中心点相邻，横向四连由此成形。"></span>
+            <span class="mini-cell target black inspectable" data-focus="double-four-center" data-explain="目标点落下后，同时制造横向和纵向两个四，黑方拥有双重立即胜威胁。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="这颗子是横向冲四的右半段。"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-horizontal" data-explain="右端这颗子使横向威胁完整闭合。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="纵向下半段也已连上中心点。"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell empty"></span>
+            <span class="mini-cell black inspectable" data-focus="double-four-vertical" data-explain="最下端这颗子让纵向也形成另一条四连威胁。"></span>
+            <span class="mini-cell empty"></span>
+          </div>
+          <div class="rule-example-hover"><span class="rule-example-hover-badge"></span><span class="rule-example-hover-text">悬浮横向或纵向来源格，查看两条冲四为什么会同时成立。</span></div>
+        </div>
+      </div>
+      <div class="small">Exact five is still legal: if the target move makes exactly five in a row, black wins instead of triggering a forbidden move.</div>
+    `;
     async function request(path, options = {}) {
       const response = await fetch(path, {
         headers: {'Content-Type': 'application/json'},
@@ -169,6 +499,206 @@ HTML = """<!doctype html>
       const mode = currentHeatmapMode();
       const checkpoint = current && current.current_checkpoint_label ? current.current_checkpoint_label : 'scratch';
       document.getElementById('modelInfo').textContent = `checkpoint=${checkpoint} | heatmap=${mode}`;
+      const boardSize = current && current.board ? current.board.size : 9;
+      const forbidden = current && current.forbidden_enabled ? 'on' : 'off';
+      const sizeBadge = document.getElementById('ruleSizeBadge');
+      const forbiddenBadge = document.getElementById('ruleForbiddenBadge');
+      const examplesToggle = document.getElementById('ruleForbiddenExamplesToggle');
+      const examplesPanel = document.getElementById('ruleForbiddenExamples');
+      sizeBadge.textContent = `▣ size=${boardSize}`;
+      forbiddenBadge.textContent = `${forbidden === 'on' ? '⚠' : '✓'} forbidden=${forbidden}`;
+      sizeBadge.title = `Board size is locked to ${boardSize}x${boardSize} for the current game or checkpoint.`;
+      forbiddenBadge.title = forbidden === 'on'
+        ? 'Renju-style black forbidden moves are enabled. Black may not play overline, double-three, or double-four patterns; exact five remains legal.'
+        : 'Forbidden move rules are disabled. Both sides may play any legal empty point, including shapes that Renju would forbid for black.';
+      sizeBadge.className = 'badge badge-accent';
+      forbiddenBadge.className = forbidden === 'on' ? 'badge badge-alert' : 'badge badge-ok';
+      examplesToggle.textContent = forbidden === 'on' ? '查看示例' : '查看禁手示例';
+      examplesToggle.title = forbidden === 'on'
+        ? 'Show typical overline, double-three, and double-four patterns that would be forbidden for black.'
+        : 'Show the Renju forbidden patterns that would apply if forbidden moves were enabled.';
+      examplesPanel.innerHTML = FORBIDDEN_EXAMPLES_HTML;
+      initializeForbiddenExampleCards();
+    }
+    function selectedReplaySpeedMs() {
+      return Number(document.getElementById('replaySpeed').value || 500);
+    }
+    function selectedHighlightedHumanSide() {
+      return document.getElementById('highlightedSide').value === 'black' ? 'white' : 'black';
+    }
+    function highlightedOnlyEnabled() {
+      return document.getElementById('battleHighlightedOnly').value === 'true';
+    }
+    function autoScrollEnabled() {
+      return document.getElementById('autoScrollToggle').value === 'true';
+    }
+    function loadAutoScrollPreference() {
+      const stored = window.localStorage.getItem(AUTO_SCROLL_STORAGE_KEY);
+      if (stored === 'true' || stored === 'false') {
+        document.getElementById('autoScrollToggle').value = stored;
+      }
+    }
+    function saveAutoScrollPreference() {
+      window.localStorage.setItem(AUTO_SCROLL_STORAGE_KEY, document.getElementById('autoScrollToggle').value);
+    }
+    function loadHeatmapPreference() {
+      const stored = window.localStorage.getItem(HEATMAP_VIEW_STORAGE_KEY);
+      if (stored === 'visit' || stored === 'policy') {
+        document.getElementById('heatmapView').value = stored;
+      }
+    }
+    function saveHeatmapPreference() {
+      window.localStorage.setItem(HEATMAP_VIEW_STORAGE_KEY, document.getElementById('heatmapView').value);
+    }
+    function loadReplaySpeedPreference() {
+      const stored = window.localStorage.getItem(REPLAY_SPEED_STORAGE_KEY);
+      if (stored && Array.from(document.getElementById('replaySpeed').options).some((option) => option.value === stored)) {
+        document.getElementById('replaySpeed').value = stored;
+      }
+    }
+    function saveReplaySpeedPreference() {
+      window.localStorage.setItem(REPLAY_SPEED_STORAGE_KEY, document.getElementById('replaySpeed').value);
+    }
+    function loadBattleSortPreference() {
+      const stored = window.localStorage.getItem(BATTLE_SORT_STORAGE_KEY);
+      if (stored && Array.from(document.getElementById('battleSort').options).some((option) => option.value === stored)) {
+        document.getElementById('battleSort').value = stored;
+      }
+    }
+    function saveBattleSortPreference() {
+      window.localStorage.setItem(BATTLE_SORT_STORAGE_KEY, document.getElementById('battleSort').value);
+    }
+    function loadBattleSearchPreference() {
+      const stored = window.localStorage.getItem(BATTLE_SEARCH_STORAGE_KEY);
+      if (stored !== null) {
+        document.getElementById('battleSearch').value = stored;
+      }
+    }
+    function saveBattleSearchPreference() {
+      window.localStorage.setItem(BATTLE_SEARCH_STORAGE_KEY, document.getElementById('battleSearch').value);
+    }
+    function loadBattleHighlightedOnlyPreference() {
+      const stored = window.localStorage.getItem(BATTLE_HIGHLIGHTED_ONLY_STORAGE_KEY);
+      if (stored && Array.from(document.getElementById('battleHighlightedOnly').options).some((option) => option.value === stored)) {
+        document.getElementById('battleHighlightedOnly').value = stored;
+      }
+    }
+    function saveBattleHighlightedOnlyPreference() {
+      window.localStorage.setItem(BATTLE_HIGHLIGHTED_ONLY_STORAGE_KEY, document.getElementById('battleHighlightedOnly').value);
+    }
+    function hideReplayTooltip() {
+      const tooltip = document.getElementById('replayMoveTooltip');
+      tooltip.classList.remove('visible');
+      tooltip.textContent = '';
+    }
+    function updateReplayTooltip(event, previewMove) {
+      const track = event.currentTarget;
+      const tooltip = document.getElementById('replayMoveTooltip');
+      const rect = track.getBoundingClientRect();
+      const ratio = rect.width > 0 ? Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) : 0;
+      tooltip.textContent = `move ${previewMove}`;
+      tooltip.style.left = `${ratio * rect.width}px`;
+      tooltip.classList.add('visible');
+    }
+    function exampleHighlightClass(focus) {
+      if (!focus) return 'highlighted-center';
+      if (focus.includes('vertical')) return 'highlighted-vertical';
+      if (focus.includes('center')) return 'highlighted-center';
+      return 'highlighted-horizontal';
+    }
+    function exampleHoverMetaClass(highlightClass) {
+      if (highlightClass === 'highlighted-vertical') return 'hover-vertical';
+      if (highlightClass === 'highlighted-center') return 'hover-center';
+      return 'hover-horizontal';
+    }
+    function exampleHoverMetaLabel(highlightClass) {
+      if (highlightClass === 'highlighted-vertical') return '↓ 纵向来源';
+      if (highlightClass === 'highlighted-center') return '◎ 中心触发';
+      return '→ 横向来源';
+    }
+    function clearExampleHighlights(scope) {
+      scope.querySelectorAll('.mini-cell.highlighted-horizontal, .mini-cell.highlighted-vertical, .mini-cell.highlighted-center').forEach((node) => {
+        node.classList.remove('highlighted-horizontal', 'highlighted-vertical', 'highlighted-center');
+      });
+    }
+    function initializeForbiddenExampleCards() {
+      document.querySelectorAll('.rule-example-card').forEach((card) => {
+        const button = card.querySelector('.rule-example-toggle');
+        const state = card.querySelector('.rule-example-state');
+        const beforeBoard = card.querySelector('.rule-example-board.before');
+        const afterBoard = card.querySelector('.rule-example-board.after');
+        const hoverMeta = card.querySelector('.rule-example-hover');
+        const hoverMetaBadge = card.querySelector('.rule-example-hover-badge');
+        const hoverMetaText = card.querySelector('.rule-example-hover-text');
+        const defaultHoverText = hoverMetaText ? hoverMetaText.textContent : (hoverMeta ? hoverMeta.textContent : '');
+        const hoverMetaClasses = ['hover-horizontal', 'hover-vertical', 'hover-center'];
+        if (!button || !state || !beforeBoard || !afterBoard) return;
+        button.onclick = () => {
+          const showingBefore = !beforeBoard.classList.contains('is-hidden');
+          beforeBoard.classList.toggle('is-hidden', showingBefore);
+          afterBoard.classList.toggle('is-hidden', !showingBefore);
+          state.textContent = showingBefore ? '落子后' : '落子前';
+          button.textContent = showingBefore ? '切回落子前' : '查看落子后';
+          if (hoverMeta) {
+            hoverMeta.classList.remove(...hoverMetaClasses);
+            hoverMeta.classList.remove('has-badge');
+          }
+          if (hoverMetaText) {
+            hoverMetaText.textContent = defaultHoverText;
+          }
+          if (hoverMetaBadge) {
+            hoverMetaBadge.textContent = '';
+          }
+          clearExampleHighlights(card);
+        };
+        const inspectableCells = card.querySelectorAll('.mini-cell.inspectable[data-focus]');
+        inspectableCells.forEach((cell) => {
+          cell.onmouseenter = () => {
+            const visibleBoard = beforeBoard.classList.contains('is-hidden') ? afterBoard : beforeBoard;
+            if (!visibleBoard.contains(cell)) return;
+            const focus = cell.dataset.focus || '';
+            const explain = cell.dataset.explain || defaultHoverText;
+            const highlightClass = exampleHighlightClass(focus);
+            clearExampleHighlights(visibleBoard);
+            if (focus) {
+              visibleBoard.querySelectorAll(`.mini-cell[data-focus="${focus}"]`).forEach((node) => node.classList.add(highlightClass));
+            } else {
+              cell.classList.add(highlightClass);
+            }
+            if (hoverMeta) {
+              hoverMeta.classList.remove(...hoverMetaClasses);
+              hoverMeta.classList.add(exampleHoverMetaClass(highlightClass));
+              hoverMeta.classList.add('has-badge');
+            }
+            if (hoverMetaText) {
+              hoverMetaText.textContent = explain;
+            }
+            if (hoverMetaBadge) {
+              hoverMetaBadge.textContent = exampleHoverMetaLabel(highlightClass);
+            }
+          };
+          cell.onmouseleave = () => {
+            const visibleBoard = beforeBoard.classList.contains('is-hidden') ? afterBoard : beforeBoard;
+            clearExampleHighlights(visibleBoard);
+            if (hoverMeta) {
+              hoverMeta.classList.remove(...hoverMetaClasses);
+              hoverMeta.classList.remove('has-badge');
+            }
+            if (hoverMetaText) {
+              hoverMetaText.textContent = defaultHoverText;
+            }
+            if (hoverMetaBadge) {
+              hoverMetaBadge.textContent = '';
+            }
+          };
+        });
+      });
+    }
+    function stopReplayAutoPlay() {
+      if (replayTimer !== null) {
+        clearInterval(replayTimer);
+        replayTimer = null;
+      }
     }
     async function refreshState() {
       current = await request('/api/state');
@@ -237,13 +767,15 @@ HTML = """<!doctype html>
       const metrics = document.getElementById('metrics');
       const checkpoints = (payload.runtime && payload.runtime.checkpoints) || [];
       const battles = (payload.runtime && payload.runtime.checkpoint_battles) || {standings: [], matches: []};
+      populateBattleFilterOptions(battles.standings || []);
+      currentBattleMatches = sortBattleMatches(filterBattleMatches(battles.matches || []));
       document.getElementById('checkpointSelect').innerHTML = checkpoints.length
         ? checkpoints.map(item => `<option value=\"${item.path}\">${item.label} (iter ${item.iteration})</option>`).join('')
         : '<option value="">No checkpoints</option>';
-      document.getElementById('standings').innerHTML = (battles.standings || []).map(item => `<tr><td>${item.label}</td><td>${Number(item.elo || 0).toFixed(1)}</td><td>${Number(item.score || 0).toFixed(1)}</td><td>${item.wins}-${item.losses}-${item.draws}</td></tr>`).join('');
-      document.getElementById('battleMatches').innerHTML = (battles.matches || []).map(item => `<tr data-match-id=\"${item.match_id}\" class=\"battle-row\"><td>${item.challenger} vs ${item.incumbent}</td><td>${Number(item.summary.win_rate || 0).toFixed(3)}</td><td>${Number(item.challenger_elo_delta || 0).toFixed(1)}</td></tr>`).join('');
+      document.getElementById('standings').innerHTML = (battles.standings || []).map(item => `<tr data-checkpoint-label=\"${item.label}\" class=\"standing-row ${selectedCheckpointLabel === item.label ? 'selected-row' : ''}\"><td>${item.label}</td><td>${Number(item.elo || 0).toFixed(1)}</td><td>${Number(item.score || 0).toFixed(1)}</td><td>${item.wins}-${item.losses}-${item.draws}</td></tr>`).join('');
+      document.getElementById('battleMatches').innerHTML = currentBattleMatches.map(item => `<tr data-match-id=\"${item.match_id}\" class=\"battle-row ${selectedCheckpointLabel !== null && (item.challenger === selectedCheckpointLabel || item.incumbent === selectedCheckpointLabel) ? 'selected-row' : ''}\"><td>${item.challenger} vs ${item.incumbent}</td><td>${Number(item.summary.win_rate || 0).toFixed(3)}</td><td>${Number(item.challenger_elo_delta || 0).toFixed(1)}</td></tr>`).join('');
       drawEloChart(battles.standings || []);
-      bindBattleRows(battles.matches || []);
+      bindBattleRows(currentBattleMatches);
       if (!latest) {
         metrics.innerHTML = '<div class="metric">No training metrics yet.</div>';
         document.getElementById('history').innerHTML = '';
@@ -262,12 +794,46 @@ HTML = """<!doctype html>
       document.getElementById('history').innerHTML = history.map(item => `<tr><td>${item.iteration}</td><td>${Number(item.eval_win_rate || 0).toFixed(3)}</td><td>${item.self_play_examples || 0}</td><td>${Number(item.total_loss || 0).toFixed(4)}</td></tr>`).join('');
       drawChart(payload.history || []);
     }
+    function populateBattleFilterOptions(standings) {
+      const select = document.getElementById('battleFilterCheckpoint');
+      const previous = select.value;
+      const labels = standings.map((item) => item.label);
+      select.innerHTML = '<option value=\"\">All Checkpoints</option>' + labels.map((label) => `<option value=\"${label}\">${label}</option>`).join('');
+      if (labels.includes(previous) || previous === '') {
+        select.value = previous;
+      }
+    }
+    function filterBattleMatches(matches) {
+      const keyword = (document.getElementById('battleSearch').value || '').trim().toLowerCase();
+      const checkpoint = document.getElementById('battleFilterCheckpoint').value || '';
+      return matches.filter((match) => {
+        const text = `${match.challenger} ${match.incumbent}`.toLowerCase();
+        const matchesKeyword = keyword === '' || text.includes(keyword);
+        const matchesCheckpoint = checkpoint === '' || match.challenger === checkpoint || match.incumbent === checkpoint;
+        const matchesHighlighted = !highlightedOnlyEnabled() || (selectedCheckpointLabel !== null && (match.challenger === selectedCheckpointLabel || match.incumbent === selectedCheckpointLabel));
+        return matchesKeyword && matchesCheckpoint && matchesHighlighted;
+      });
+    }
+    function sortBattleMatches(matches) {
+      const mode = document.getElementById('battleSort').value;
+      const sorted = [...matches];
+      if (mode === 'win_rate_desc') {
+        sorted.sort((a, b) => Number(b.summary.win_rate || 0) - Number(a.summary.win_rate || 0));
+      } else {
+        sorted.sort((a, b) => Math.abs(Number(b.challenger_elo_delta || 0)) - Math.abs(Number(a.challenger_elo_delta || 0)));
+      }
+      return sorted;
+    }
     function bindBattleRows(matches) {
       document.querySelectorAll('.battle-row').forEach((row) => {
         row.onclick = () => {
           const match = matches.find((candidate) => candidate.match_id === row.dataset.matchId);
           if (!match || !match.summary || !match.summary.game_records || !match.summary.game_records.length) return;
+          stopReplayAutoPlay();
+          populateReplayGameSelect(match);
           replayState = {match, game: match.summary.game_records[0], moveIndex: 0};
+          selectedCheckpointLabel = match.challenger;
+          refreshCheckpointHighlights();
           renderReplay();
         };
       });
@@ -307,6 +873,7 @@ HTML = """<!doctype html>
     function drawEloChart(standings) {
       const canvas = document.getElementById('eloChart');
       const ctx = canvas.getContext('2d');
+      eloLineGeometries = [];
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#020617';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -324,25 +891,100 @@ HTML = """<!doctype html>
       standings.forEach((item, index) => {
         const history = item.elo_history || [];
         if (!history.length) return;
+        const highlighted = selectedCheckpointLabel === null || selectedCheckpointLabel === item.label;
+        const points = [];
         ctx.strokeStyle = colors[index % colors.length];
-        ctx.lineWidth = 2;
+        ctx.globalAlpha = highlighted ? 1.0 : 0.25;
+        ctx.lineWidth = highlighted ? 3 : 1.5;
         ctx.beginPath();
         history.forEach((point, pointIndex) => {
           const x = 20 + (canvas.width - 40) * (Number(point.step || pointIndex) / Math.max(maxStep - 1, 1));
           const y = canvas.height - 20 - (canvas.height - 40) * ((Number(point.elo || 0) - minValue) / Math.max(maxValue - minValue, 1));
+          points.push({x, y});
           if (pointIndex === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
         ctx.fillStyle = colors[index % colors.length];
+        ctx.globalAlpha = 1.0;
         ctx.fillText(item.label, 20, 15 + index * 14);
+        eloLineGeometries.push({label: item.label, points});
       });
+      canvas.onclick = (event) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (event.clientX - rect.left) * scaleX;
+        const y = (event.clientY - rect.top) * scaleY;
+        let best = null;
+        let bestDistance = Infinity;
+        eloLineGeometries.forEach((line) => {
+          line.points.forEach((point) => {
+            const distance = Math.hypot(point.x - x, point.y - y);
+            if (distance < bestDistance) {
+              bestDistance = distance;
+              best = line.label;
+            }
+          });
+        });
+        if (best && bestDistance <= 18) {
+          selectedCheckpointLabel = selectedCheckpointLabel === best ? null : best;
+          refreshCheckpointHighlights();
+          drawEloChart(standings);
+        }
+      };
+    }
+    function refreshCheckpointHighlights() {
+      const shouldAutoScroll = autoScrollEnabled() && selectedCheckpointLabel !== null && selectedCheckpointLabel !== lastAutoScrolledLabel;
+      document.querySelectorAll('.standing-row').forEach((row) => {
+        row.classList.toggle('selected-row', selectedCheckpointLabel !== null && row.dataset.checkpointLabel === selectedCheckpointLabel);
+      });
+      document.querySelectorAll('.battle-row').forEach((row) => {
+        const match = currentBattleMatches.find((candidate) => candidate.match_id === row.dataset.matchId);
+        const highlighted = !!match && selectedCheckpointLabel !== null && (match.challenger === selectedCheckpointLabel || match.incumbent === selectedCheckpointLabel);
+        row.classList.toggle('selected-row', highlighted);
+      });
+      if (shouldAutoScroll) {
+        const standingRow = document.querySelector(`.standing-row[data-checkpoint-label="${selectedCheckpointLabel}"]`);
+        if (standingRow) {
+          standingRow.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        }
+        const battleRow = Array.from(document.querySelectorAll('.battle-row')).find((row) => row.classList.contains('selected-row'));
+        if (battleRow) {
+          battleRow.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        }
+        lastAutoScrolledLabel = selectedCheckpointLabel;
+      }
+      if (selectedCheckpointLabel === null) {
+        lastAutoScrolledLabel = null;
+      }
+      if (!autoScrollEnabled()) {
+        lastAutoScrolledLabel = selectedCheckpointLabel;
+      }
+    }
+    function populateReplayGameSelect(match) {
+      const select = document.getElementById('replayGameSelect');
+      const games = (match.summary && match.summary.game_records) || [];
+      select.innerHTML = games.length
+        ? games.map((game, index) => `<option value=\"${index}\">Game ${game.game_index} - winner ${game.winner_label}</option>`).join('')
+        : '<option value=\"\">No games</option>';
+      select.value = '0';
     }
     function renderReplay() {
       const root = document.getElementById('replayBoard');
       const meta = document.getElementById('replayMeta');
+      const slider = document.getElementById('replayMoveSlider');
       if (!replayState.game) {
         meta.textContent = 'Click a battle row to load replay.';
         root.innerHTML = '';
+        document.getElementById('replayGameSelect').innerHTML = '<option value=\"\">No game selected</option>';
+        slider.min = '0';
+        slider.max = '0';
+        slider.value = '0';
+        document.getElementById('replayMoveNumber').value = '0';
+        document.getElementById('replayMoveMeta').textContent = 'move 0 / 0 (0.0%)';
+        document.getElementById('replayMoveHoverMeta').textContent = 'hover preview will appear here.';
+        document.getElementById('replayMoveProgress').style.width = '0%';
+        hideReplayTooltip();
         return;
       }
       const size = Number(replayState.game.board_size || 9);
@@ -353,6 +995,16 @@ HTML = """<!doctype html>
         board[row][col] = move.stone;
       });
       meta.textContent = `${replayState.match.challenger} vs ${replayState.match.incumbent} | game ${replayState.game.game_index} | move ${replayState.moveIndex}/${replayState.game.moves.length} | winner=${replayState.game.winner_label}`;
+      slider.min = '0';
+      slider.max = String(replayState.game.moves.length);
+      slider.value = String(replayState.moveIndex);
+      document.getElementById('replayMoveNumber').min = '0';
+      document.getElementById('replayMoveNumber').max = String(replayState.game.moves.length);
+      document.getElementById('replayMoveNumber').value = String(replayState.moveIndex);
+      const totalMoves = replayState.game.moves.length;
+      const progress = totalMoves > 0 ? (replayState.moveIndex / totalMoves) * 100.0 : 0.0;
+      document.getElementById('replayMoveMeta').textContent = `move ${replayState.moveIndex} / ${totalMoves} (${progress.toFixed(1)}%)`;
+      document.getElementById('replayMoveProgress').style.width = `${progress}%`;
       root.style.gridTemplateColumns = `repeat(${size}, 28px)`;
       root.innerHTML = '';
       board.forEach((row) => {
@@ -410,6 +1062,7 @@ HTML = """<!doctype html>
       await refreshState();
     };
     document.getElementById('heatmapView').onchange = () => {
+      saveHeatmapPreference();
       if (current) renderBoard(current.board, current.heatmaps || {}, current.recommendations || {});
       if (current) {
         const mode = currentHeatmapMode();
@@ -421,17 +1074,170 @@ HTML = """<!doctype html>
       }
       updateModelInfo();
     };
+    document.querySelector('.progress-track').onmousemove = (event) => {
+      if (!replayState.game) {
+        document.getElementById('replayMoveHoverMeta').textContent = 'hover preview will appear here.';
+        hideReplayTooltip();
+        return;
+      }
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = rect.width > 0 ? Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) : 0;
+      const previewMove = Math.round(ratio * replayState.game.moves.length);
+      document.getElementById('replayMoveHoverMeta').textContent = `click to jump to move ${previewMove}`;
+      updateReplayTooltip(event, previewMove);
+    };
+    document.querySelector('.progress-track').onmouseleave = () => {
+      document.getElementById('replayMoveHoverMeta').textContent = 'hover preview will appear here.';
+      hideReplayTooltip();
+    };
+    document.querySelector('.progress-track').onclick = (event) => {
+      if (!replayState.game) return;
+      stopReplayAutoPlay();
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = rect.width > 0 ? Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) : 0;
+      replayState.moveIndex = Math.round(ratio * replayState.game.moves.length);
+      renderReplay();
+    };
     document.getElementById('replayPrev').onclick = () => {
       if (!replayState.game) return;
+      stopReplayAutoPlay();
       replayState.moveIndex = Math.max(0, replayState.moveIndex - 1);
       renderReplay();
     };
     document.getElementById('replayNext').onclick = () => {
       if (!replayState.game) return;
+      stopReplayAutoPlay();
       replayState.moveIndex = Math.min(replayState.game.moves.length, replayState.moveIndex + 1);
       renderReplay();
     };
+    document.getElementById('replayGameSelect').onchange = () => {
+      if (!replayState.match) return;
+      stopReplayAutoPlay();
+      const index = Number(document.getElementById('replayGameSelect').value || 0);
+      const games = replayState.match.summary.game_records || [];
+      replayState.game = games[index] || null;
+      replayState.moveIndex = 0;
+      renderReplay();
+    };
+    document.getElementById('replayStart').onclick = () => {
+      if (!replayState.game) return;
+      stopReplayAutoPlay();
+      replayState.moveIndex = 0;
+      renderReplay();
+    };
+    document.getElementById('replayEnd').onclick = () => {
+      if (!replayState.game) return;
+      stopReplayAutoPlay();
+      replayState.moveIndex = replayState.game.moves.length;
+      renderReplay();
+    };
+    document.getElementById('replayAutoPlay').onclick = () => {
+      if (!replayState.game) return;
+      stopReplayAutoPlay();
+      replayTimer = setInterval(() => {
+        if (!replayState.game || replayState.moveIndex >= replayState.game.moves.length) {
+          stopReplayAutoPlay();
+          return;
+        }
+        replayState.moveIndex += 1;
+        renderReplay();
+      }, selectedReplaySpeedMs());
+    };
+    document.getElementById('replayPause').onclick = () => {
+      stopReplayAutoPlay();
+    };
+    document.getElementById('replaySpeed').onchange = () => {
+      saveReplaySpeedPreference();
+      if (replayTimer !== null) {
+        document.getElementById('replayAutoPlay').onclick();
+      }
+    };
+    document.getElementById('replayMoveSlider').oninput = () => {
+      if (!replayState.game) return;
+      stopReplayAutoPlay();
+      replayState.moveIndex = Number(document.getElementById('replayMoveSlider').value || 0);
+      renderReplay();
+    };
+    document.getElementById('replayMoveNumber').oninput = () => {
+      if (!replayState.game) return;
+      stopReplayAutoPlay();
+      const maxMove = replayState.game.moves.length;
+      const value = Math.max(0, Math.min(maxMove, Number(document.getElementById('replayMoveNumber').value || 0)));
+      replayState.moveIndex = value;
+      renderReplay();
+    };
+    document.getElementById('battleSort').onchange = () => {
+      saveBattleSortPreference();
+      if (dashboardPayload) refreshDashboard();
+    };
+    document.getElementById('battleSearch').oninput = () => {
+      saveBattleSearchPreference();
+      if (dashboardPayload) refreshDashboard();
+    };
+    document.getElementById('battleFilterCheckpoint').onchange = () => {
+      if (dashboardPayload) refreshDashboard();
+    };
+    document.getElementById('battleHighlightedOnly').onchange = () => {
+      saveBattleHighlightedOnlyPreference();
+      if (dashboardPayload) refreshDashboard();
+    };
+    document.getElementById('ruleForbiddenExamplesToggle').onclick = () => {
+      const panel = document.getElementById('ruleForbiddenExamples');
+      panel.classList.toggle('hidden');
+      document.getElementById('ruleForbiddenExamplesToggle').textContent = panel.classList.contains('hidden') ? '查看示例' : '收起示例';
+    };
+    document.getElementById('autoScrollToggle').onchange = () => {
+      saveAutoScrollPreference();
+      if (selectedCheckpointLabel === null) {
+        lastAutoScrolledLabel = null;
+      } else if (!autoScrollEnabled()) {
+        lastAutoScrolledLabel = selectedCheckpointLabel;
+      } else {
+        lastAutoScrolledLabel = null;
+      }
+      refreshCheckpointHighlights();
+    };
+    document.getElementById('playHighlighted').onclick = async () => {
+      if (!selectedCheckpointLabel || !dashboardPayload) return;
+      const checkpoints = (dashboardPayload.runtime && dashboardPayload.runtime.checkpoints) || [];
+      const selected = checkpoints.find((item) => item.label === selectedCheckpointLabel);
+      if (!selected) return;
+      const currentBoardSize = Number(document.getElementById('size').value || 9);
+      const currentForbidden = document.getElementById('forbidden').value === 'true';
+      const selectedIteration = selected.iteration;
+      const currentRulesChanged = current && ((current.board && current.board.size !== currentBoardSize) || current.forbidden_enabled !== currentForbidden);
+      await request('/api/play-checkpoint', {
+        method: 'POST',
+        body: JSON.stringify({
+          path: selected.path,
+          opponent: document.getElementById('opponent').value,
+          human_side: selectedHighlightedHumanSide(),
+        }),
+      });
+      document.getElementById('humanSide').value = selectedHighlightedHumanSide();
+      document.getElementById('checkpointSelect').value = selected.path;
+      await refreshState();
+      document.getElementById('size').value = String(current.board.size);
+      document.getElementById('forbidden').value = current.forbidden_enabled ? 'true' : 'false';
+      if (currentRulesChanged) {
+        setStatus(`Playing ${selectedCheckpointLabel} (iter ${selectedIteration}) with locked rules: size=${current.board.size}, forbidden=${current.forbidden_enabled ? 'on' : 'off'}`);
+      }
+    };
+    document.getElementById('clearHighlight').onclick = () => {
+      selectedCheckpointLabel = null;
+      refreshCheckpointHighlights();
+      if (dashboardPayload) {
+        const battles = (dashboardPayload.runtime && dashboardPayload.runtime.checkpoint_battles) || {standings: []};
+        drawEloChart(battles.standings || []);
+      }
+    };
     document.getElementById('refreshDashboard').onclick = refreshDashboard;
+    loadAutoScrollPreference();
+    loadHeatmapPreference();
+    loadReplaySpeedPreference();
+    loadBattleSortPreference();
+    loadBattleSearchPreference();
+    loadBattleHighlightedOnlyPreference();
     refreshState();
   </script>
 </body>
@@ -442,8 +1248,20 @@ HTML = """<!doctype html>
 class WebGameController:
     def __init__(self, board_size: int, forbidden_moves: bool, opponent: str, dashboard_dir: str | None = None) -> None:
         self.dashboard_dir = Path(dashboard_dir) if dashboard_dir else None
+        self._summary_path = self.dashboard_dir / "summary.json" if self.dashboard_dir else None
+        self._metrics_path = self.dashboard_dir / "metrics.jsonl" if self.dashboard_dir else None
+        self._dashboard_cache: dict | None = None
+        self._dashboard_cache_mtime_ns: int | None = None
+        self._dashboard_cache_size: int | None = None
+        self._metrics_cache: list[dict] = []
+        self._metrics_cache_size = 0
+        self._metrics_cache_mtime_ns: int | None = None
+        self._metrics_cache_offset = 0
+        self._summary_snapshot_cache: list[dict] = []
+        self._summary_snapshot_cache_mtime_ns: int | None = None
         self.device = "cpu"
         self.mcts_config = MCTSConfig(num_simulations=96, c_puct=1.5, dirichlet_alpha=0.3, dirichlet_epsilon=0.0, temperature_moves=0)
+        self._mcts_runner: MCTSRunner | None = None
         self.network = PolicyValueNet(board_size=board_size)
         self.opponent = opponent
         self.human_side = Board.BLACK
@@ -454,17 +1272,26 @@ class WebGameController:
         self.last_hint = ""
         self.current_checkpoint_path: str | None = None
 
+    def _set_network(self, network: PolicyValueNet) -> None:
+        self.network = network
+        self._mcts_runner = None
+
+    def _runner(self) -> MCTSRunner:
+        if self._mcts_runner is None:
+            self._mcts_runner = MCTSRunner(self.network, self.mcts_config, device=self.device)
+        return self._mcts_runner
+
     def _ensure_network_board_size(self, board_size: int) -> None:
         head = getattr(self.network, "policy_head", None)
         linear = head[-1] if head is not None else None
         output_size = getattr(linear, "out_features", None)
         if output_size == board_size * board_size:
             return
-        self.network = PolicyValueNet(board_size=board_size)
+        self._set_network(PolicyValueNet(board_size=board_size))
 
     def load_checkpoint(self, checkpoint_path: str) -> None:
         loaded = load_model_from_checkpoint(checkpoint_path, device=self.device, use_best=True)
-        self.network = loaded.model
+        self._set_network(loaded.model)
         self.rule_config = loaded.rule_config
         self.board = Board(self.rule_config)
         self.current_checkpoint_path = str(loaded.path)
@@ -495,7 +1322,7 @@ class WebGameController:
 
     def play_checkpoint(self, checkpoint_path: str, *, opponent: str, human_side: str) -> dict:
         loaded = load_model_from_checkpoint(checkpoint_path, device=self.device, use_best=True)
-        self.network = loaded.model
+        self._set_network(loaded.model)
         self.rule_config = loaded.rule_config
         self.board = Board(self.rule_config)
         self.opponent = opponent
@@ -525,12 +1352,91 @@ class WebGameController:
         }
 
     def dashboard(self) -> dict:
-        if not self.dashboard_dir:
+        if self._summary_path is None:
             return {"history": [], "latest": None, "runtime": {}}
-        summary_path = self.dashboard_dir / "summary.json"
-        if not summary_path.exists():
+        if not self._summary_path.exists():
+            self._dashboard_cache = None
+            self._dashboard_cache_mtime_ns = None
+            self._dashboard_cache_size = None
             return {"history": [], "latest": None, "runtime": {}}
-        return json.loads(summary_path.read_text(encoding="utf-8"))
+        stat = self._summary_path.stat()
+        mtime_ns = stat.st_mtime_ns
+        size = stat.st_size
+        if self._dashboard_cache is not None and self._dashboard_cache_mtime_ns == mtime_ns and self._dashboard_cache_size == size:
+            return self._dashboard_cache
+        payload = json.loads(self._summary_path.read_text(encoding="utf-8"))
+        self._dashboard_cache = self._hydrate_dashboard_payload(payload)
+        self._dashboard_cache_mtime_ns = mtime_ns
+        self._dashboard_cache_size = size
+        return self._dashboard_cache
+
+    def _hydrate_dashboard_payload(self, payload: dict) -> dict:
+        history = payload.get("history", [])
+        history_count = int(payload.get("history_count", len(history)))
+        if len(history) >= history_count:
+            payload["latest"] = payload.get("latest") or (history[-1] if history else None)
+            return payload
+
+        history_start_index = int(payload.get("history_start_index", max(0, history_count - len(history))))
+        snapshot_count = int(payload.get("snapshot_count", 0))
+        snapshot_name = str(payload.get("snapshot_path", "summary.snapshot.json"))
+        snapshot_path = self.dashboard_dir / snapshot_name if self.dashboard_dir else None
+        snapshot_history = self._load_summary_snapshot(snapshot_path, snapshot_count) if snapshot_count > 0 and snapshot_path else []
+
+        if history_start_index == len(snapshot_history):
+            full_history = snapshot_history + history
+        else:
+            full_history = self._load_metrics_history(history_count)
+            if history and len(full_history) >= history_start_index:
+                full_history = full_history[:history_start_index] + history
+
+        payload["history"] = full_history
+        payload["latest"] = payload.get("latest") or (full_history[-1] if full_history else None)
+        return payload
+
+    def _load_summary_snapshot(self, snapshot_path: Path, snapshot_count: int) -> list[dict]:
+        if not snapshot_path.exists():
+            self._summary_snapshot_cache = []
+            self._summary_snapshot_cache_mtime_ns = None
+            return []
+        mtime_ns = snapshot_path.stat().st_mtime_ns
+        if self._summary_snapshot_cache_mtime_ns != mtime_ns:
+            payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
+            self._summary_snapshot_cache = list(payload.get("history", []))
+            self._summary_snapshot_cache_mtime_ns = mtime_ns
+        return self._summary_snapshot_cache[:snapshot_count]
+
+    def _load_metrics_history(self, expected_count: int) -> list[dict]:
+        if self._metrics_path is None or not self._metrics_path.exists():
+            self._metrics_cache = []
+            self._metrics_cache_size = 0
+            self._metrics_cache_offset = 0
+            self._metrics_cache_mtime_ns = None
+            return []
+        stat = self._metrics_path.stat()
+        size = stat.st_size
+        mtime_ns = stat.st_mtime_ns
+        if self._metrics_cache_mtime_ns == mtime_ns and self._metrics_cache_size == size:
+            return self._metrics_cache[:expected_count]
+        if self._metrics_cache_mtime_ns is not None and size >= self._metrics_cache_offset and size >= self._metrics_cache_size:
+            with self._metrics_path.open("r", encoding="utf-8") as handle:
+                handle.seek(self._metrics_cache_offset)
+                for line in handle:
+                    line = line.strip()
+                    if line:
+                        self._metrics_cache.append(json.loads(line))
+                self._metrics_cache_offset = handle.tell()
+        else:
+            self._metrics_cache = []
+            with self._metrics_path.open("r", encoding="utf-8") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if line:
+                        self._metrics_cache.append(json.loads(line))
+                self._metrics_cache_offset = handle.tell()
+        self._metrics_cache_size = size
+        self._metrics_cache_mtime_ns = mtime_ns
+        return self._metrics_cache[:expected_count]
 
     def human_move(self, action: int) -> dict:
         if self.terminated:
@@ -552,7 +1458,7 @@ class WebGameController:
         if self.opponent == "random":
             action = RandomPlayer().select_action(self.board)
         else:
-            runner = MCTSRunner(self.network, self.mcts_config, device=self.device)
+            runner = self._runner()
             visit_probs = runner.search(self.board, add_noise=False)
             action = runner.select_action(visit_probs, move_count=999)
         result = self.board.apply_action(action)
@@ -585,7 +1491,7 @@ class WebGameController:
         return reasons
 
     def _heatmap_payload(self) -> dict:
-        runner = MCTSRunner(self.network, self.mcts_config, device=self.device)
+        runner = self._runner()
         analysis = runner.analyze(self.board, add_noise=False)
         visit_probs = analysis["visit_probs"]
         policy_probs = analysis["policy_probs"]

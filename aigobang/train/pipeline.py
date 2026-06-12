@@ -38,7 +38,11 @@ class TrainingPipeline:
         self.checkpoint_battle_interval = int(training_config.get("checkpoint_battle_interval", 5))
         self.checkpoint_battle_recent = int(training_config.get("checkpoint_battle_recent", 4))
         self.checkpoint_battle_games = int(training_config.get("checkpoint_battle_games", 4))
-        self.reporter = TrainingReporter(self.output_dir)
+        self.summary_snapshot_interval = int(training_config.get("summary_snapshot_interval", 10))
+        self.reporter = TrainingReporter(
+            self.output_dir,
+            summary_snapshot_interval=self.summary_snapshot_interval,
+        )
         self.network = PolicyValueNet(
             board_size=self.rule_config.board_size,
             channels=config["model"]["channels"],

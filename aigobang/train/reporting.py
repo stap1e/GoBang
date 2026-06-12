@@ -233,13 +233,20 @@ DASHBOARD_TEMPLATE = """<!doctype html>
 
 
 class TrainingReporter:
-    def __init__(self, output_dir: str | Path) -> None:
+    def __init__(self, output_dir: str | Path, *, summary_snapshot_interval: int = 10) -> None:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.metrics_path = self.output_dir / "metrics.jsonl"
         self.summary_path = self.output_dir / "summary.json"
+        self.summary_snapshot_path = self.output_dir / "summary.snapshot.json"
         self.dashboard_path = self.output_dir / "dashboard.html"
         self.checkpoint_battles_path = self.output_dir / "checkpoint_battles.json"
+        self.summary_snapshot_interval = max(1, int(summary_snapshot_interval))
+        self._metrics_written_count = 0
+        self._metrics_last_line: str | None = None
+        self._summary_snapshot_count = 0
+        self._bootstrap_metrics_state()
+        self._bootstrap_summary_state()
 
     def write(self, history: list[dict], config: dict, runtime: dict | None = None) -> None:
         runtime = runtime or {}
@@ -248,13 +255,86 @@ class TrainingReporter:
         self._write_dashboard(history, config, runtime)
         self._write_checkpoint_battles(runtime)
 
+    def _bootstrap_metrics_state(self) -> None:
+        if not self.metrics_path.exists():
+            return
+        lines = self.metrics_path.read_text(encoding="utf-8").splitlines()
+        self._metrics_written_count = len(lines)
+        self._metrics_last_line = lines[-1] if lines else None
+
+    def _bootstrap_summary_state(self) -> None:
+        if self.summary_path.exists():
+            payload = json.loads(self.summary_path.read_text(encoding="utf-8"))
+            if "snapshot_count" in payload:
+                self._summary_snapshot_count = int(payload.get("snapshot_count", 0))
+                return
+            self._summary_snapshot_count = len(payload.get("history", []))
+            return
+        if self.summary_snapshot_path.exists():
+            payload = json.loads(self.summary_snapshot_path.read_text(encoding="utf-8"))
+            self._summary_snapshot_count = int(payload.get("count", len(payload.get("history", []))))
+
+    def _serialize_metrics_entry(self, entry: dict) -> str:
+        return json.dumps(entry, ensure_ascii=True)
+
     def _write_metrics_jsonl(self, history: list[dict]) -> None:
-        with self.metrics_path.open("w", encoding="utf-8") as handle:
-            for entry in history:
-                handle.write(json.dumps(entry, ensure_ascii=True) + "\n")
+        if not history:
+            self.metrics_path.write_text("", encoding="utf-8")
+            self._metrics_written_count = 0
+            self._metrics_last_line = None
+            return
+
+        rewrite_full = False
+        if self._metrics_written_count > len(history):
+            rewrite_full = True
+        elif self._metrics_written_count > 0:
+            expected_last_line = self._serialize_metrics_entry(history[self._metrics_written_count - 1])
+            if expected_last_line != self._metrics_last_line:
+                rewrite_full = True
+
+        if rewrite_full:
+            with self.metrics_path.open("w", encoding="utf-8") as handle:
+                for entry in history:
+                    handle.write(self._serialize_metrics_entry(entry) + "\n")
+            self._metrics_written_count = len(history)
+            self._metrics_last_line = self._serialize_metrics_entry(history[-1])
+            return
+
+        if self._metrics_written_count == len(history):
+            return
+
+        with self.metrics_path.open("a", encoding="utf-8") as handle:
+            for entry in history[self._metrics_written_count:]:
+                serialized = self._serialize_metrics_entry(entry)
+                handle.write(serialized + "\n")
+                self._metrics_last_line = serialized
+        self._metrics_written_count = len(history)
+
+    def _write_summary_snapshot(self, history: list[dict]) -> None:
+        payload = {"count": len(history), "history": history}
+        self.summary_snapshot_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
+        self._summary_snapshot_count = len(history)
 
     def _write_summary(self, history: list[dict], config: dict, runtime: dict) -> None:
-        payload = {"config": config, "history": history, "runtime": runtime, "latest": history[-1] if history else None}
+        if not history:
+            self._write_summary_snapshot(history)
+        elif self._summary_snapshot_count > len(history):
+            self._write_summary_snapshot(history)
+        elif len(history) - self._summary_snapshot_count >= self.summary_snapshot_interval:
+            self._write_summary_snapshot(history)
+
+        history_start_index = min(self._summary_snapshot_count, len(history))
+        payload = {
+            "config": config,
+            "history": history[history_start_index:],
+            "history_count": len(history),
+            "history_start_index": history_start_index,
+            "runtime": runtime,
+            "latest": history[-1] if history else None,
+            "metrics_path": self.metrics_path.name,
+            "snapshot_path": self.summary_snapshot_path.name,
+            "snapshot_count": self._summary_snapshot_count,
+        }
         self.summary_path.write_text(json.dumps(payload, indent=2, ensure_ascii=True), encoding="utf-8")
 
     def _write_dashboard(self, history: list[dict], config: dict, runtime: dict) -> None:
